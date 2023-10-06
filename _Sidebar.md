@@ -1,0 +1,5 @@
+* [Home](https://github.com/JeyKip/legacy-lobotomy/wiki)
+* [Running the Project](https://github.com/JeyKip/legacy-lobotomy/wiki/Running-the-Project)
+* [Multi Environment Configuration](https://github.com/JeyKip/legacy-lobotomy/wiki/Multi-Environment-Configuration)
+* [Configuration of Testing Environment](https://github.com/JeyKip/legacy-lobotomy/wiki/Configuration-of-Testing-Environment)
+* [Resolving Issue With Reset Password Email Template](https://github.com/JeyKip/legacy-lobotomy/wiki/Resolving-Issue-With-Reset-Password-Email-Template)
