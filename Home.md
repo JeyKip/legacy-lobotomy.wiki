@@ -1,5 +1,5 @@
 1. [What is Legacy Lobotomy?](#what-is-legacy-lobotomy)
-2. [Preface](#preface)
+2. [Short history of Legacy Lobotomy](#short-history-of-legacy-lobotomy)
 3. [What is the primary objective of Legacy Lobotomy?](#what-is-the-primary-objective-of-legacy-lobotomy)
 4. [Regarding the original code](#regarding-the-original-code)
 
@@ -10,7 +10,7 @@ The project is our quirky experiment to transform an outdated and messy codebase
 creativity and technical finesse, we'll slice through the tangled mess, simplifying and optimizing every line. Join us 
 as we tame the code beast and bring order to the chaos!
 
-## Preface
+## Short history of Legacy Lobotomy
 
 Some time ago, a company I was working for undertook a small project with tight deadlines and a limited budget.
 As is often the case, the project was needed yesterday, so the company didn't have enough time to thoroughly vet
