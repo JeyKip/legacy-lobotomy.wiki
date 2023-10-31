@@ -2,7 +2,8 @@
 
 1. [Preface](#preface)
 2. [Auth functionality with django-rest-auth package](#auth-functionality-with-django-rest-auth-package)
-3. [API Client](#api-client)
+3. [Do we really need tests for endpoints provided by 3rd party package?](#do-we-really-need-tests-for-endpoints-provided-by-3rd-party-package)
+4. [Refactoring of the password reset functionality](#refactoring-of-the-password-reset-functionality)
 
 ## Preface
 
@@ -46,24 +47,82 @@ behavior). To achieve this we need to do the following changes:
 
 That's it, we are done. Now `django-rest-auth` package will use our custom serializer for `/login` endpoint.
 
-## API Client
+## Do we really need tests for endpoints provided by 3rd party package?
 
-For testing API endpoints we need to be able to send HTTP requests from our tests. Django REST Framework provides a
-great class called `APIClient` which contains an implementation of an API client which can be used for testing purposes.
-We will need an instance of this class in all our API tests, so it makes sense to create a custom fixture which can be
-used later from everywhere.
+No, it doesn't make sense to create a set of tests for the functionality which we get with the 3rd party packages. But
+if we need to override some of this functionality, we should create a set of tests to make sure we don't break anything
+and the behavior of the components was changed according to our expectations.
 
-For this purpose, let's add a new `conftest.py` file into the `~/src` directory with the following content:
+Although, all auth functionality is provided by `django-rest-auth` package, there are 3 endpoints which were overridden
+for this project, and we should create tests for them:
+
+1. Password reset request
+2. Password reset confirm
+3. Login
+
+## Refactoring of the password reset functionality
+
+If we look inside `~/src/app/urls.py` file, we can notice that it looks quite messy. For instance, the endpoint
+defined with this line
 
 ```python
-import pytest
-
-
-@pytest.fixture
-def client():
-    from rest_framework.test import APIClient
-    return APIClient()
+path('auth/password-reset/', PasswordResetView.as_view())
 ```
+
+uses `PasswordResetView` view class shipped with the `django-rest-auth` package. Also, there is another line
+
+```python
+path('auth/', include('rest_auth.urls'))
+```
+
+which includes all endpoints provided by the `django-rest-auth` package. If we navigate inside the `urls.py` file of
+this package, we will see that it also uses the same view class with another endpoint
+
+```python
+url(r'^password/reset/$', PasswordResetView.as_view(),
+    name='rest_password_reset'),
+```
+
+So it gives us 2 different endpoints which provided identical functionality:
+
+1. `POST /auth/password/reset/` - this endpoint is declared in the `django-rest-auth` package
+2. `POST /auth/password-reset/` - this is a custom endpoint
+
+The same situation is with the password reset confirm functionality. Let's take a look at the next 2 lines - they both
+use the same custom `PasswordResetConfirmView` view class, thus they provide the same functionality.
+
+```python
+path('auth/password/reset/confirm/', PasswordResetConfirmView.as_view(),
+     name='rest_password_reset_confirm')
+```
+
+```python
+path('auth/password-reset-confirm/<uidb64>/<token>/',
+     PasswordResetConfirmView.as_view(), name='password_reset_confirm')
+```
+
+These instructions declare 2 different endpoints for password reset confirm functionality:
+
+1. `POST /auth/password/reset/confirm/` - this endpoint just overrides the endpoint available in the `django-rest-auth`
+   package
+2. `POST /auth/password-reset-confirm/<uidb64>/<token>/` - this is a custom endpoint
+
+It doesn't look nice, so I checked the code of the mobile app which uses this API. I discovered that it uses the
+following endpoints:
+
+1. `POST /auth/password/reset/` is called when a user initiates a password reset request and the system sends an email
+   with a password reset link
+2. `POST /auth/password/reset/confirm/` is called when a user confirms password reset request and sets up new password
+
+It means that we don't need these custom endpoints:
+
+1. `POST /auth/password-reset/`
+2. `POST /auth/password-reset-confirm/<uidb64>/<token>/`
+
+Our goal is to make sure that the following endpoints work as expected:
+
+1. `POST /auth/password/reset/`
+2. `POST /auth/password/reset/confirm/`
 
 The [next](https://github.com/JeyKip/legacy-lobotomy/wiki/Refactoring-of-Password-Reset-Request-Endpoint) tutorial will
 demonstrate the process of creating first tests for a real endpoint, fixing bugs and refactoring.
