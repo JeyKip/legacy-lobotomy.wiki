@@ -84,7 +84,7 @@ distinctions between the development and staging branches.
 As you can observe, they created an additional branch and modified several hardcoded values required for the staging 
 environment. Consequently, it became increasingly challenging to successfully merge any of these branches with one another.
 The problem with settings we will discuss in this tutorial below. A comprehensive guide on resolving the issue related
-to the password reset email template and testing it will be presented in [another](https://github.com/JeyKip/legacy-lobotomy/wiki/Resolving-Issue-With-Reset-Password-Email-Template) tutorial.
+to the password reset email template and testing it will be presented in [another](https://github.com/JeyKip/legacy-lobotomy/wiki/Refactoring-of-Password-Reset-Request-Endpoint) tutorial.
 
 ## Where sensitive data should be stored?
 
@@ -147,6 +147,8 @@ To transfer all volatile settings from the `settings.py` module to the `.env` fi
     EMAIL_PORT=587
     EMAIL_HOST_USER=legacy-lobotomy@gmail.com
     EMAIL_HOST_PASSWORD=legacy-lobotomy-mail-host-password
+    DEFAULT_FROM_EMAIL=legacy-lobotomy@gmail.com
+    EMAIL_SENDER_NAME="Legacy Lobotomy"
     ```
    
     **Important!** A value of the `SECRET_KEY` variable contains `#` sign which is considered as beginning of a comment
@@ -432,5 +434,5 @@ The picture below shows how the `requirements` directory looks after refactoring
 ## Summary
 In this tutorial we've discussed how to configure the project for using with different environments. Now we're ready
 for configuring a testing environment and writing and running a first test. It's an essential step in the process of 
-improving the project without breaking any part of it. The [next](https://github.com/JeyKip/legacy-lobotomy/wiki/Configuration-of-Testing-Environment) tutorial
+improving the project without breaking any part of it. The [next](https://github.com/JeyKip/legacy-lobotomy/wiki/Configuring-Running-Tests-With-PyTest) tutorial
 is dedicated to this topic.
