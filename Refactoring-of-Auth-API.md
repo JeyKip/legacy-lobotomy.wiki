@@ -64,3 +64,6 @@ def client():
     from rest_framework.test import APIClient
     return APIClient()
 ```
+
+The [next](https://github.com/JeyKip/legacy-lobotomy/wiki/Refactoring-of-Password-Reset-Request-Endpoint) tutorial will
+demonstrate the process of creating first tests for a real endpoint, fixing bugs and refactoring.
