@@ -83,7 +83,7 @@ url(r'^password/reset/$', PasswordResetView.as_view(),
     name='rest_password_reset'),
 ```
 
-So it gives us 2 different endpoints which provided identical functionality:
+So it gives us 2 different endpoints which provide identical functionality:
 
 1. `POST /auth/password/reset/` - this endpoint is declared in the `django-rest-auth` package
 2. `POST /auth/password-reset/` - this is a custom endpoint
