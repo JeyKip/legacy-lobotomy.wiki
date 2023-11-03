@@ -9,11 +9,11 @@
 4. [Writing tests](#writing-tests)
     1. [Validation tests](#validation-tests)
     2. [Successful path tests](#successful-path-tests)
-5. [Bug fixing and refactoring](#bug-fixing-and-refactoring)
+5. [Bug fixing](#bug-fixing)
     1. [Create SiteFactory class, site and site_factory fixtures](#create-sitefactory-class-site-and-site_factory-fixtures)
     2. [Fix issue with incorrect template used for mail clients without HTML support](#fix-issue-with-incorrect-template-used-for-mail-clients-without-html-support)
     3. [Fix issue with hardcoded schema, domain and site name](#fix-issue-with-hardcoded-schema-domain-and-site-name)
-    4. [Refactoring of the PasswordResetSerializer serializer](#refactoring-of-the-passwordresetserializer-serializer)
+6. [Refactoring](#refactoring)
 
 ## Preface
 
@@ -435,7 +435,7 @@ All the found issues with the password reset email will be fixed in the next sec
 password reset functionality done so far, can be found in
 this [commit](https://github.com/JeyKip/legacy-lobotomy/commit/ec9e938c316b31dce7d03c0e01df616547c65345).
 
-## Bug fixing and refactoring
+## Bug fixing
 
 Let's take a closer look at the context used for rendering the password reset template from
 the `django.contrib.auth.forms.PasswordResetForm` form (some irrelevant fields are omitted).
@@ -672,7 +672,7 @@ Thanks for using our site!
     assert alternative_type == 'text/html'
 ```
 
-### Refactoring of the PasswordResetSerializer serializer
+## Refactoring
 
 Since we already have tests which validate actual password reset email, we can make a tiny refactoring of
 the `PasswordResetSerializer` serializer.
@@ -684,7 +684,13 @@ and name as used by default.
 Also, we can rename `RAPasswordResetSerializer` to `RestAuthPasswordResetSerializer`. It doesn't affect functionality,
 but it makes the origin of this serializer more obvious.
 
+Also, we can delete this path from the `~/src/app/urls.py` file because it's not used by the app:
+
+```python
+path('auth/password-reset/', PasswordResetView.as_view()),
+```
+
 Now let's run all the tests and make sure they all pass.
 
 All changes done in this section can be found in
-this [commit](https://github.com/JeyKip/legacy-lobotomy/commit/f6a773bbd57666ac4555f5ac9085a8796a92960f).
+this [commit](https://github.com/JeyKip/legacy-lobotomy/commit/371c093ee5f80b3fa1ca87c1521ae20598462ee2).
