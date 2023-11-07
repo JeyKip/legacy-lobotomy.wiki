@@ -183,7 +183,7 @@ used by the `django-rest-auth` package for this endpoint. We don't need to creat
 a serializer, `django-rest-auth` package allows us to do that in the project settings.
 
 1. Delete `LoginView` class from the `~/src/users/views.py` file
-2. Delete the lines from the `~/src/app/urls.py` file
+2. Delete the line from the `~/src/app/urls.py` file
 
    ```python
     path('auth/login/', LoginView.as_view(), name='rest_login'),
