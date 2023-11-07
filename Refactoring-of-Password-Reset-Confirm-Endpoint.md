@@ -11,8 +11,8 @@
 ## Preface
 
 In this tutorial I will be working on the second step of the password reset functionality, when a user needs to set up a
-new password. This endpoint is provided by `django-rest-auth` package, but it was slightly changed in order to satisfy
-the project needs. Here is the list of custom changes for this functionality:
+new password. This endpoint is provided by `django-rest-auth` package, but it was changed in order to satisfy the
+project needs. Here is the list of custom changes for this functionality:
 
 1. The original implementation trims all leading and trailing whitespaces for the values passed in the
    fields `new_password1` and `new_password2`. For this project this rule was changed to allow a user to enter a
@@ -40,7 +40,7 @@ tests to make sure everything works as expected.
 ## Origin branch and destination branch
 
 1. If you want to follow the steps described in this tutorial, you should start from
-   the [origin](https://github.com/JeyKip/legacy-lobotomy/tree/configuring-running-tests-with-pytest) branch.
+   the [origin](https://github.com/JeyKip/legacy-lobotomy/tree/password-reset-request-refactoring) branch.
 2. If you want to only see final code state after all changes from this tutorial are applied, you can check
    the [destination](https://github.com/JeyKip/legacy-lobotomy/tree/password-reset-confirm-refactoring) branch.
 
@@ -494,7 +494,7 @@ created only to override the serializer which should be used for this endpoint. 
 to override a serializer for any endpoint right in the project settings. Here is what we need to do:
 
 1. Delete `PasswordResetConfirmView` class from the `~/src/users/views.py` file
-2. Delete the paths from the `~/src/app/urls.py` file
+2. Delete the lines from the `~/src/app/urls.py` file
 
    ```python
        path('auth/password/reset/confirm/', PasswordResetConfirmView.as_view(),
@@ -513,8 +513,7 @@ to override a serializer for any endpoint right in the project settings. Here is
    'PASSWORD_RESET_CONFIRM_SERIALIZER': 'users.serializers.PasswordResetConfirmSerializer'
    ```
 
-   If we run tests once again, they all should pass.
+5. Also, we can rename `RAPasswordResetConfirmSerializer` to `RestAuthPasswordResetConfirmSerializer`. It's not
+   necessary, but this name looks better and more descriptive from my point of view.
 
-This is all for the password reset confirm functionality. In
-the [next](https://github.com/JeyKip/legacy-lobotomy/wiki/Refactoring-of-Login-Endpoint) tutorial I will be creating a
-test set for the login functionality.
+   If we run tests once again, they all should pass.
