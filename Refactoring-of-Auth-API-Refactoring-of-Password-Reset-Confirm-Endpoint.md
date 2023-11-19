@@ -382,7 +382,7 @@ properties accordingly.
 
 Now let's run all the tests. We can see that 6 of 314 tests don't pass.
 
-![fallen_tests](../images/refactoring_of_password_reset_confirm_endpoint/fallen_tests.png)
+![fallen_tests](images/refactoring_of_password_reset_confirm_endpoint/fallen_tests.png)
 
 We should start from fixing `test_when_password_has_special_symbol_at_any_position_it_should_be_saved` test. As shown on
 the screenshot, when we pass backslash our validation fails, but it shouldn't. It means something's wrong with the
