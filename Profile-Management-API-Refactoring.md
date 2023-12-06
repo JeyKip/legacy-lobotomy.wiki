@@ -149,7 +149,7 @@ anonymous access.
 
 ### Authenticated user access tests
 
-[Earlier](https://github.com/JeyKip/legacy-lobotomy/wiki/Refactoring-of-Profile-Management-API-Introduction#should-superusers-really-be-disallowed-to-manage-their-profile-in-the-app)
+[Earlier](https://github.com/JeyKip/legacy-lobotomy/wiki/Profile-Management-API-Analysis#should-superusers-really-be-disallowed-to-manage-their-profile-in-the-app)
 we discussed that the profile management API should enable the retrieval of user details for both ordinary users and
 superusers. However, only ordinary users should have the capability to modify their details and delete their profiles.
 Let's add the following tests to cover the described behavior.
