@@ -3,7 +3,8 @@
 1. [Preface](#preface)
 2. [Origin branch and destination branch](#origin-branch-and-destination-branch)
 3. [Analysis of the current implementation](#analysis-of-the-current-implementation)
-4. [Conclusion](#conclusion)
+4. [Should superusers really be disallowed to manage their profile in the app?](#should-superusers-really-be-disallowed-to-manage-their-profile-in-the-app)
+5. [Conclusion](#conclusion)
 
 ## Preface
 
@@ -31,7 +32,7 @@ solved by the development team and which important security issues were introduc
 1. If you want to follow the steps described in this tutorial, you should start from
    the [origin](https://github.com/JeyKip/legacy-lobotomy/tree/login-refactoring) branch.
 2. If you want to only see final code state after all changes from this tutorial are applied, you can check
-   the [destination](https://github.com/JeyKip/legacy-lobotomy/tree/profile-management-refactoring-analysis) branch.
+   the [destination](https://github.com/JeyKip/legacy-lobotomy/tree/profile-management-api-analysis) branch.
 
 ## Analysis of the current implementation
 
@@ -77,6 +78,15 @@ class UserSerializer(serializers.ModelSerializer):
             'first_login',
             'is_superuser'
         )
+```
+
+Also, we can see that this viewset uses `IsNotSuperuser` permission class. This is a custom permission class implemented
+specifically for this project. Here is its code:
+
+```python
+class IsNotSuperuser(permissions.BasePermission):
+    def has_permission(self, request, view):
+        return bool(request.user and not request.user.is_superuser)
 ```
 
 What can we say after looking at this code? Here is the list of the most important things about it:
@@ -242,6 +252,18 @@ If we run the tests, they all should pass. It proves that the system has the fol
 3. Any authenticated user can make themselves a superuser
 4. Any authenticated user can make another user a superuser
 5. Any authenticated user can delete another user
+
+## Should superusers really be disallowed to manage their profile in the app?
+
+Well, it's a good question. Based on the application code, superusers should be able to only use the chat from the app.
+All other features are hidden for them. In order to use the app, a user needs to be added to a team. If we run the
+project and open the admin panel, we will see there sections "Admins" and "Users". If we try to add a new admin and a
+new user, we will see that we can (and have to) specify a team for regular users only, but it is not possible for
+admins. So it seems like it's really should work this way, and we have to preserve such a restriction for profile
+management and other functionalities. But the system should allow the app to fetch details of a superuser. Otherwise,
+the request will fail with 403 Forbidden HTTP error and the app will not have a chance to allow a superuser to access
+the allowed features. So at least GET method should be allowed for all users. The rest methods let's keep not available
+for superusers, because this functionality is also hidden for them in the app.
 
 ## Conclusion
 
