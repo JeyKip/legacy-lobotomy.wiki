@@ -49,6 +49,24 @@ def client():
     return APIClient()
 ```
 
+The `APIClient` class usually sends requests with the `multipart/form-data` content type by default. However, for most
+cases involving RESTful APIs, it is better to use the `application/json` content type because it is simpler and easier
+to handle. Therefore, it is a good idea to change the default content type for all our tests, except for those
+specifically designed to test endpoints that require binary data (for file uploading) or a combination of text and
+binary data (for form data with uploaded files). In these particular tests, we can directly override the content type as
+needed.
+
+To change the content type used by default, we can override the `REST_FRAMEWORK` settings in
+the `~/src/app/settings/environments/testing.py` file by specifying `json` value for the `TEST_REQUEST_DEFAULT_FORMAT`
+key. The following code should be added to the end of the file, right after all imports:
+
+```python
+REST_FRAMEWORK = {
+    **REST_FRAMEWORK,
+    'TEST_REQUEST_DEFAULT_FORMAT': 'json',
+}
+```
+
 ### Create uid fixture
 
 If we look at `email_password_reset_confirm.html` template, we will see the following code for generating a password
@@ -171,7 +189,7 @@ class.
     
     register(UserFactory)
     ```
-   
+
 ## Writing tests
 
 Since there are no tests yet, and we want to make sure that everything that worked before our refactoring still works,
