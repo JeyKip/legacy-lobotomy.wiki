@@ -449,9 +449,7 @@ If we look carefully at this test, we will notice a few more problems with this 
    that if a user will open this email with a mail client which doesn't support HTML templates, they will see a default
    Django template and incorrect password reset link. It's a more serious problem.
 
-All the found issues with the password reset email will be fixed in the next section. All changes related to the
-password reset functionality done so far, can be found in
-this [commit](https://github.com/JeyKip/legacy-lobotomy/commit/ec9e938c316b31dce7d03c0e01df616547c65345).
+All the found issues with the password reset email will be fixed in the next section.
 
 ## Bug fixing
 
@@ -709,6 +707,3 @@ path('auth/password-reset/', PasswordResetView.as_view()),
 ```
 
 Now let's run all the tests and make sure they all pass.
-
-All changes done in this section can be found in
-this [commit](https://github.com/JeyKip/legacy-lobotomy/commit/371c093ee5f80b3fa1ca87c1521ae20598462ee2).
