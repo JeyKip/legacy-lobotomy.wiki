@@ -129,17 +129,26 @@ All dependencies of this project can be found in
 the [requirements.txt](https://github.com/JeyKip/legacy-lobotomy/blob/initial-codebase/requirements.txt) file. Follow
 the steps below in order to install them:
 
-1. Open a terminal in PyCharm by clicking on the "Terminal" panel at the bottom
-2. Make sure that the virtual environment created on the previous step was activated (you should see **venv** label in
+1. The project works with PostgreSQL database. As an adapter for Python
+   language, [Psycopg](https://pypi.org/project/psycopg2/2.9.1/) package is used. It requires some
+   additional [configurations](https://www.psycopg.org/docs/install.html#build-prerequisites) to be done on the local
+   machine in order to be able to install it. The next two sections are dedicated to configuring and running a
+   PostgreSQL server. This server will be used for running the system locally and handling databases used by automated
+   tests.
+2. Also, the project uses [python-magic](https://pypi.org/project/python-magic/) which requires specific libraries to be
+   installed in the system. Check the official [documentation](https://pypi.org/project/python-magic/) for more details
+   about dependencies and how to configure everything on a specific operating system.
+3. Open a terminal in PyCharm by clicking on the "Terminal" panel at the bottom
+4. Make sure that the virtual environment created on the previous step was activated (you should see **venv** label in
    front of the current system username). If it's not shown, close the terminal window and open it again. Most probably
    terminal had been activated before a virtual environment was created. By closing and opening it again, we make sure
    that PyCharm will recreate an instance of the terminal and automatically activate a virtual environment associated
    with a configured interpreter.
-3. Enter `pip install -r requirements.txt` command in the terminal and press Enter
+5. Enter `pip install -r requirements.txt` command in the terminal and press Enter
 
    ![Open terminal and install requirements](images/running_the_project/open_terminal_and_enter_install_requirements.png)
 
-4. If dependencies were installed successfully, you should see no error and that all packages have been installed.
+6. If dependencies were installed successfully, you should see no error and that all packages have been installed.
 
    ![Requirements successfully installed](images/running_the_project/requirements_successfully_installed.png)
 
@@ -147,13 +156,6 @@ the steps below in order to install them:
    isolated from other projects and globally installed packages.
 
    ![venv folder after installing requirements](images/running_the_project/venv_after_installing_requirements.png)
-
-5. The project works with PostgreSQL database. As an adapter for Python
-   language, [Psycopg](https://pypi.org/project/psycopg2/2.9.1/) package is used. It requires some
-   additional [configurations](https://www.psycopg.org/docs/install.html#build-prerequisites) to be done on the local
-   machine in order to be able to install it. The next two sections are dedicated to configuring and running a
-   PostgreSQL server. This server will be used for running the system locally and handling databases used by automated
-   tests.
 
 ## Run the external services upon which the project relies
 
