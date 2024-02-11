@@ -3,15 +3,16 @@
 1. [Preface](#preface)
 2. [Origin branch and destination branch](#origin-branch-and-destination-branch)
 3. [Clone the repository locally](#clone-the-repository-locally)
-4. [Choose a Python interpreter version to use for the project](#choose-a-python-interpreter-version-to-use-for-the-project)
-5. [Configure a virtual environment for the project](#configure-a-virtual-environment-for-the-project)
-6. [Install project dependencies](#install-project-dependencies)
-7. [Run the external services upon which the project relies](#run-the-external-services-upon-which-the-project-relies)
-8. [Run database migrations to create and update the database schema](#run-database-migrations-to-create-and-update-the-database-schema)
-9. [Run the project](#run-the-project)
-10. [Create a superuser](#create-a-superuser)
-11. [Access Django admin panel](#access-django-admin-panel)
-12. [Summary](#summary)
+4. [Select the initial-codebase branch](#select-the-initial-codebase-branch)
+5. [Choose a Python interpreter version to use for the project](#choose-a-python-interpreter-version-to-use-for-the-project)
+6. [Configure a virtual environment for the project](#configure-a-virtual-environment-for-the-project)
+7. [Install project dependencies](#install-project-dependencies)
+8. [Run the external services upon which the project relies](#run-the-external-services-upon-which-the-project-relies)
+9. [Run database migrations to create and update the database schema](#run-database-migrations-to-create-and-update-the-database-schema)
+10. [Run the project](#run-the-project)
+11. [Create a superuser](#create-a-superuser)
+12. [Access Django admin panel](#access-django-admin-panel)
+13. [Summary](#summary)
 
 ## Preface
 
@@ -22,9 +23,9 @@ machine, ensuring a seamless development experience.
 ## Origin branch and destination branch
 
 1. If you want to follow the steps described in this tutorial, you should start from
-   the [origin](https://github.com/JeyKip/legacy-lobotomy/tree/initial-codebase) branch.
+   the [initial-codebase](https://github.com/JeyKip/legacy-lobotomy/tree/initial-codebase) branch.
 2. If you want to only see final code state after all changes from this tutorial are applied, you can check
-   the [destination](https://github.com/JeyKip/legacy-lobotomy/tree/running-the-project) branch.
+   the [running-the-project](https://github.com/JeyKip/legacy-lobotomy/tree/running-the-project) branch.
 
 Alright, let's break this down step by step. For this illustration, I'll be using the repository of the current project.
 However, it's worth noting that all the steps I'm about to describe are applicable to any other Django project as well.
@@ -40,6 +41,9 @@ I prefer to use PyCharm as my integrated development environment (IDE), so I wil
    ![Copy repository address from GitHub](images/running_the_project/find_and_copy_repository_url.png)
 
 2. Open PyCharm, click on "Git" -> "Clone" from the top level menu.
+
+   ![Select Git Clone command](images/running_the_project/select_git_clone_command.png)
+
 3. In the opened window put a copied repository address (1), choose a destination directory where the repository
    will be cloned to (2) and click on "Clone" button (3).
 
@@ -49,6 +53,20 @@ I prefer to use PyCharm as my integrated development environment (IDE), so I wil
    Click on "This Window" button, and the project will be opened in the same PyCharm window.
 
    ![Open project in this window](images/running_the_project/open_project_after_repository_has_been_cloned.png)
+
+## Select the initial-codebase branch
+
+Once the repository is cloned, PyCharm checks out the main branch by default. In order to proceed with the steps
+described in this tutorial, we need to check out the _initial-codebase_ branch instead.
+
+1. On the right bottom corner click on the Git Branch menu.
+
+   ![Main branch selected](images/running_the_project/main_branch_selected.png)
+
+2. From the popped up menu, select the _origin/initial-codebase_ branch and click on the “Checkout” button as shown
+   below.
+
+   ![Checking out initial_codebase branch](images/running_the_project/checking_out_initial_codebase_branch.png)
 
 ## Choose a Python interpreter version to use for the project
 
@@ -100,7 +118,7 @@ approach.
    ![Interpreter is not configured yet](images/running_the_project/interpreter_is_not_configured.png)
 
 2. Click on the "No interpreter" label. In the appeared popup click "Add New Interpreter" (1) and then
-   "Add Local Interpreter" (3) as shown on the image.
+   "Add Local Interpreter" (2) as shown on the image.
 
    ![Choose creating a new interpreter](images/running_the_project/open_add_interpreter_window.png)
 
@@ -243,8 +261,11 @@ Let's configure PostgreSQL instance we can work with:
 
 After the database is up and running, we can run Django migrations in order to create a database schema. In the
 terminal, run `python src/manage.py migrate` command from the root of the project. If everything ran successfully, you
-should see a list of all migrations which were applied. Next run of this command will show a message that nothing to
-apply.
+should see a list of all migrations which were applied.
+
+![List of executed migrations](images/running_the_project/list_of_executed_migrations.png)
+
+Next run of this command will show a message that nothing to apply.
 
 ![No migrations to run](images/running_the_project/no_migrations_to_run.png)
 
