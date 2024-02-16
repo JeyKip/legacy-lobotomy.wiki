@@ -5,11 +5,12 @@
 3. [Is `settings.py` a suitable location for sensitive data storage?](#is-settingspy-a-suitable-location-for-sensitive-data-storage)
 4. [Where sensitive data should be stored?](#where-sensitive-data-should-be-stored)
 5. [Transferring volatile values into .env file](#transferring-volatile-values-into-env-file)
-6. [Improved CORS configuration](#improved-cors-configuration)
-7. [Various environments may require different settings.](#various-environments-may-require-different-settings)
-8. [Various environments may require different sources for setting parameters.](#various-environments-may-require-different-sources-for-setting-parameters)
-9. [Are the dependencies consistent across different environments?](#are-the-dependencies-consistent-across-different-environments)
-10. [Summary](#summary)
+6. [Separating static and media content](#separating-static-and-media-content)
+7. [Improved CORS configuration](#improved-cors-configuration)
+8. [Various environments may require different settings](#various-environments-may-require-different-settings)
+9. [Various environments may require different sources for setting parameters](#various-environments-may-require-different-sources-for-setting-parameters)
+10. [Are the dependencies consistent across different environments?](#are-the-dependencies-consistent-across-different-environments)
+11. [Summary](#summary)
 
 ## Preface
 
@@ -155,16 +156,18 @@ To transfer all volatile settings from the `settings.py` module to the `.env` fi
     EMAIL_HOST_USER=legacy-lobotomy@gmail.com
     EMAIL_HOST_PASSWORD=legacy-lobotomy-mail-host-password
     DEFAULT_FROM_EMAIL=legacy-lobotomy@gmail.com
-    EMAIL_SENDER_NAME="Legacy Lobotomy"
+    EMAIL_SENDER_NAME='Legacy Lobotomy'
+   
+    FILE_RESUBMIT_LOCATION=/tmp/file_resubmit/
     ```
 
-   **Important!** A value of the `SECRET_KEY` variable contains `#` sign which is considered as beginning of a comment
+   **Attention:** A value of the `SECRET_KEY` variable contains `#` sign which is considered as beginning of a comment
    by `django-environ` package. Thus, after parsing the `.env` file with such a value, it will be cut and
    the `SECRET_KEY` parameter in the `settings.py` module will be initialized with an incorrect
    value `django-insecure-pjvmsh^ru68$x%m0lw_@rz354=6`. That's why it's important to enclose the whole value into single
    quotes.
 
-   **Important!** It's considered a good practice to store an example of the actual `.env` file in the version control
+   **Attention:** It's considered a good practice to store an example of the actual `.env` file in the version control
    system so that other developers can copy and adjust it for their own local environments or a DevOps engineer can
    adjust it for different environments. So I created the `.env.example` file in the root directory. This file shouldn't
    contain any sensitive information.
@@ -184,49 +187,74 @@ To transfer all volatile settings from the `settings.py` module to the `.env` fi
 6. Install `django-environ` package: add `django-environ==0.11.2` into the `requirements.txt` file and run
    `pip install -r requirements.txt` command. This package provides functionality for populating environment variables
    from `.env` files and a set of methods for more convenient work with them.
-7. Update the `settings.py` module to get configuration values from the environment variables.
-    1. Import package `environ`
-       ```python
-       import environ
-       ```
-    2. Then, after initialization of the `BASE_DIR` variable, create `env` variable with content of the `.env` file
-       ```python
-       # points to the src directory
-       BASE_DIR = Path(__file__).resolve().parent.parent
-       
-       # points to the root directory
-       environ.Env.read_env(BASE_DIR.parent / '.env')
-       env = environ.Env()
-       ```
-    3. Once it's done, we are ready to use `env` object to populate parameters in the `settings.py` module with the
-       environment variables declared in the `.env` file.
-       ```python
-       SECRET_KEY = env.str('SECRET_KEY')
-       DEBUG = env.bool('DEBUG')
-       ALLOWED_HOSTS = env.list('ALLOWED_HOSTS')
-       SITE_ID = env.int('SITE_ID')
-       CORS_ALLOW_ALL_ORIGINS = not env.list('CORS_ALLOWED_ORIGINS')
-       DATABASES = {
-          'default': {
-             'ENGINE': 'django.db.backends.postgresql_psycopg2',
-             'NAME': env.str('DATABASE_NAME'),
-             'USER': env.str('DATABASE_USER'),
-             'PASSWORD': env.str('DATABASE_PASSWORD'),
-             'HOST': env.str('DATABASE_HOST'),
-             'PORT': env.str('DATABASE_PORT'),
-          }
+7. At the top of the `settings.py` module, import the `environ` package
+    ```python
+    import environ
+    ```
+8. Then, put the following code snippet right after initialization of the BASE_DIR variable. This will read all
+   environment variables from the `.env` file and initialize an instance of the `environ.Env` class which provides
+   scheme-based lookups of environment variables.
+    ```python
+    environ.Env.read_env(BASE_DIR.parent / '.env')
+    env = environ.Env()
+    ```
+9. Once it's done, we are ready to use `env` object to populate parameters in the `settings.py` module with the
+   environment variables declared in the `.env` file.
+    ```python
+    SECRET_KEY = env.str('SECRET_KEY')
+    DEBUG = env.bool('DEBUG')
+    ALLOWED_HOSTS = env.list('ALLOWED_HOSTS')
+    SITE_ID = env.int('SITE_ID')
+    CORS_ALLOW_ALL_ORIGINS = not env.list('CORS_ALLOWED_ORIGINS')
+    DATABASES = {
+       'default': {
+          'ENGINE': 'django.db.backends.postgresql_psycopg2',
+          'NAME': env.str('DATABASE_NAME'),
+          'USER': env.str('DATABASE_USER'),
+          'PASSWORD': env.str('DATABASE_PASSWORD'),
+          'HOST': env.str('DATABASE_HOST'),
+          'PORT': env.str('DATABASE_PORT'),
        }
-       EMAIL_HOST = env.str('EMAIL_HOST')
-       EMAIL_USE_TLS = env.bool('EMAIL_USE_TLS')
-       EMAIL_PORT = env.int('EMAIL_PORT')
-       EMAIL_HOST_USER = env.str('EMAIL_HOST_USER')
-       EMAIL_HOST_PASSWORD = env.str('EMAIL_HOST_PASSWORD')
-       ```
-8. Run `python src/manage.py diffsettings --default app.settings_old --output unified` command again and make sure
-   it outputs the same result as the previous run of this command.
+    }
+    EMAIL_HOST = env.str('EMAIL_HOST')
+    EMAIL_USE_TLS = env.bool('EMAIL_USE_TLS')
+    EMAIL_PORT = env.int('EMAIL_PORT')
+    EMAIL_HOST_USER = env.str('EMAIL_HOST_USER')
+    EMAIL_HOST_PASSWORD = env.str('EMAIL_HOST_PASSWORD')
+    CACHES = {
+        ...
+        'file_resubmit': {
+            ...
+            'LOCATION': env.str('FILE_RESUBMIT_LOCATION')
+        },
+    }
+    ```
+10. Run `python src/manage.py diffsettings --default app.settings_old --output unified` command again and make sure
+    it outputs the same result as the previous run of this command.
 
 We could delete the `settings_old.py` module after all previous steps are done, but let's keep it until the end of this
 tutorial since we still need to do some important changes.
+
+## Separating static and media content
+
+If we take a look at the `MEDIA_ROOT` variable, we will notice that it points to the `/static/media` directory. This is
+always a bad idea to mix static (files like CSS, JavaScript, and images that are part of the project's design and
+functionality) and media (typically consist of user-generated content such as uploaded images, videos, or documents)
+content, and it's recommended to keep them separately. Let's take the `media` directory out of the `static` one. To do
+this, just replace assignment with the next line:
+
+```python
+MEDIA_ROOT = os.path.join(os.path.dirname(BASE_DIR), 'media')
+```
+
+Run `python src/manage.py diffsettings --default app.settings_old --output unified` command again, and you will see that
+now the output shows that the `MEDIA_ROOT` parameter has differences, and currently points to the `media` directory in the
+root of the project.
+
+![media_root changed](images/multi_environment_configuration/media_root_changed.png)
+
+**Attention**: Such changes in production environment require additional changes for transferring the entire `media`
+directory outside the `static` one. It's not enough to just change a value of the `MEDIA_ROOT` setting parameter.
 
 ## Improved CORS configuration
 
@@ -247,7 +275,9 @@ Rerun the `python src/manage.py diffsettings --default app.settings_old --output
 that the output remains consistent with the previous results, but with the addition of a new
 parameter: `CORS_ALLOWED_ORIGINS = []`.
 
-## Various environments may require different settings.
+![cors_allowed_origins added](images/multi_environment_configuration/cors_allowed_origins_added.png)
+
+## Various environments may require different settings
 
 Depending on the environment, it may be necessary to create distinct `settings.py` modules tailored to specific
 environmental requirements. Here are a few illustrative examples:
@@ -256,11 +286,11 @@ environmental requirements. Here are a few illustrative examples:
    services, such as mail servers, Twilio, AWS S3 buckets, and so on. Otherwise, we may inadvertently incur substantial
    expenses if we fail to properly mock these services throughout our testing processes. Allow me to share an
    illustrative experience from a past project: In this particular project, both local development and testing
-   environments utilized the same `settings.py`module and `.env` configuration file. While most tests effectively mocked
-   interactions with Twilio, there was a single test that sent real requests to Twilio, resulting in the reservation of
-   a new phone number with each test run. Consequently, the company incurred additional costs of several hundred dollars
-   each month due to the creation of these phone numbers. This incident underscores the importance of excluding
-   unnecessary settings from environments where they are not required.
+   environments utilized the same `settings.py` module and `.env` configuration file. While most tests effectively
+   mocked interactions with Twilio, there was a single test that sent real requests to Twilio, resulting in the
+   reservation of a new phone number with each test run. Consequently, the company incurred additional costs of several
+   hundred dollars each month due to the creation of these phone numbers. This incident underscores the importance of
+   excluding unnecessary settings from environments where they are not required.
 2. In the local development environment, where we are working on the project locally, we might want to store
    user-uploaded files locally, and use an S3 bucket for the development, staging and production environments. In first
    case, we need to configure `MEDIA_ROOT` and `MEDIA_URL` parameters. In second case, we don't need these parameters
@@ -287,34 +317,40 @@ Let's start with refactoring:
        etc.
     2. `smtp.py` - this module will contain SMTP settings for sending emails.
     3. `media.py` - this module will contain settings for storing user-uploaded files locally.
-6. Add `ROOT_DIR = BASE_DIR.parent` line into the `settings.py` module which will contain a location of the root
-   directory.
-7. Move all the code from `settings.py` module into `base.py` one in the `configs` package.
-8. Put the following code into the `smpt.py` module in the `configs` package and remove all moved extracted parameters
-   from the `base.py` module.
+6. Add the following instruction into the settings.py module which will contain a location of the root directory. This
+   line should be added right after all the imports.
+   ```python
+   ROOT_DIR = Path(os.path.dirname(os.path.realpath(__name__)))
+   ```
+7. Replace `BASE_DIR = Path(__file__).resolve().parent.parent` with `BASE_DIR = ROOT_DIR / 'src'`
+8. Replace `environ.Env.read_env(BASE_DIR.parent / '.env')` line with another
+   one `environ.Env.read_env(ROOT_DIR / '.env')`.
+9. Move all the code from `settings.py` module into `base.py` one in the `configs` package.
+10. Put the following code into the `smpt.py` module in the `configs` package and remove all moved extracted parameters
+    from the `base.py` module.
+
+     ```python
+     from .base import env
+    
+     EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+     EMAIL_HOST = env.str('EMAIL_HOST')
+     EMAIL_USE_TLS = env.bool('EMAIL_USE_TLS')
+     EMAIL_PORT = env.int('EMAIL_PORT')
+     EMAIL_HOST_USER = env.str('EMAIL_HOST_USER')
+     EMAIL_HOST_PASSWORD = env.str('EMAIL_HOST_PASSWORD')
+     ```
+
+11. Put the following code into the `media.py` module in the `configs` package and remove all moved extracted parameters
+    from the `base.py` module.
 
     ```python
-    from .base import env
+    from .base import ROOT_DIR
     
-    EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-    EMAIL_HOST = env.str('EMAIL_HOST')
-    EMAIL_USE_TLS = env.bool('EMAIL_USE_TLS')
-    EMAIL_PORT = env.int('EMAIL_PORT')
-    EMAIL_HOST_USER = env.str('EMAIL_HOST_USER')
-    EMAIL_HOST_PASSWORD = env.str('EMAIL_HOST_PASSWORD')
+    MEDIA_URL = '/media/'
+    MEDIA_ROOT = str(ROOT_DIR / 'media')
     ```
 
-9. Put the following code into the `media.py` module in the `configs` package and remove all moved extracted parameters
-   from the `base.py` module.
-
-   ```python
-   from .base import ROOT_DIR
-    
-   MEDIA_URL = '/media/'
-   MEDIA_ROOT = str(ROOT_DIR / 'static/media')
-   ```
-
-10. Put the following code into `local.py`, `development.py`, `staging.py` and `production.py` modules:
+12. Put the following code into `local.py`, `development.py`, `staging.py` and `production.py` modules:
 
     ```python
     from ..configs.base import *
@@ -325,7 +361,7 @@ Let's start with refactoring:
     This way we preserve the settings as they were before these changes. All these 4 environments will be using the same
     set of settings for now.
 
-11. Put the following code into the `testing.py` module:
+13. Put the following code into the `testing.py` module:
 
     ```python
     from ..configs.base import *
@@ -334,7 +370,7 @@ Let's start with refactoring:
 
     This way we remove the SMTP settings from the testing environment.
 
-12. Replace
+14. Replace
 
     ```python
     os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'app.settings')
@@ -347,11 +383,13 @@ Let's start with refactoring:
     ```
 
     everywhere in the system: `manage.py`, `asgi.py` and `wsgi.py` modules.
-13. Delete `settings.py` module.
-14. Run the `python src/manage.py diffsettings --default app.settings_old --output unified` command again. Make sure
+15. Delete the `settings.py` module.
+16. Run the `python src/manage.py diffsettings --default app.settings_old --output unified` command again. Make sure
     that the output remains the same. The only thing which should have changed - a new `ROOT_DIR` parameter was added.
+    
+    ![root_dir added](images/multi_environment_configuration/root_dir_added.png)
 
-## Various environments may require different sources for setting parameters.
+## Various environments may require different sources for setting parameters
 
 _Although this approach allows for the separation of reading secrets and the initialization of project settings, in the
 majority of projects, such separation is not necessary because only one source is used for all environments. It may seem
@@ -360,12 +398,12 @@ overcomplicated to organize setting files in this way, but it's a matter of pref
 As previously mentioned, parameter settings can originate from various sources, including the CI/CD pipeline, `.env`
 files, and secret managers, or any combination thereof (in many cases, to retrieve values from a secret manager, you'll
 need to store the necessary credentials as environment variables). To accommodate the use of multiple sources for
-parameter settings, I prefer to keep the code responsible for retrieving these values separate from the setting modules.
+parameter settings, we can keep the code responsible for retrieving these values separate from the setting modules.
 
 Each of the configuration modules, like `base.py`, `smtp.py`, and `media.py`, shouldn't have knowledge of the source
 of the environment variables they use to initialize specific settings. They should solely depend on the environment
-variables available to the running process. Instead, a dedicated environment should determine the source of these
-values. When configuring a particular environment, we have complete information about the infrastructure it utilizes,
+variables available to the running process. Instead, a particular environment should determine the source of these
+values. When configuring a specific environment, we have complete information about the infrastructure it utilizes,
 allowing us to set up the appropriate method for populating environment variables.
 
 Let's refactor existing code to satisfy these criteria:
@@ -375,24 +413,26 @@ Let's refactor existing code to satisfy these criteria:
 3. Put the following code into this module:
 
     ```python
-    from pathlib import Path
-    
-    import environ
-    
-    
-    def read_env(env_file_path=None):
-        if not env_file_path:
-            root_dir = Path(__file__).resolve().parent.parent.parent.parent.parent
-            env_file_path = root_dir / '.env'
-    
-        environ.Env.read_env(env_file_path)
+   import os
+   from pathlib import Path
+   
+   import environ
+   
+   
+   def read_env(env_file_path=None):
+       if not env_file_path:
+           root_dir = Path(os.path.dirname(os.path.realpath(__name__)))
+           env_file_path = root_dir / '.env'
+   
+       environ.Env.read_env(env_file_path)
     ```
 
    The `read_env` method allows to pass a path to the desired `.env` file. By default, it tries to find and read
    a `.env` file in the root of the project. Everything this method does, reads a `.env` file and populates environment
    variables of the current process. Using the same approach we might add one more method for populating environment
    variables with the values from a secret manager.
-4. Put the following code into the top of `local.py`, `development.py`, `staging.py` and `production.py` modules:
+4. Put the following code into the top of `local.py`, `development.py`, `staging.py` and `production.py` modules, 
+   before all the imports:
 
     ```python
     from ..sources.env import read_env
@@ -414,12 +454,17 @@ Let's refactor existing code to satisfy these criteria:
 
    After these changes are done, the system will read environment variables of a specific environment, and then use
    them to initialize the settings.
-5. The `testing.py` module should not be changed. The environment variables for running tests will be passed during the
+   
+   The `testing.py` module should not be changed. The environment variables for running tests will be passed during the
    process running and there will be no `.env` file for storing them.
-6. Remove `environ.Env.read_env(ROOT_DIR / '.env')` line from the `settings.py` module
-7. Run the `python src/manage.py diffsettings --default app.settings_old --output unified` command one more time and
+5. Remove the following instruction from the `configs/base.py` module:
+   
+   ```python
+   environ.Env.read_env(ROOT_DIR / '.env')
+   ```
+6. Run the `python src/manage.py diffsettings --default app.settings_old --output unified` command one more time and
    verify that the output is identical to the previous one.
-8. Finally, we can remove `settings_old.py` module.
+7. Finally, we can remove `settings_old.py` module.
 
 The picture below shows how the `settings` package looks after refactoring.
 
@@ -430,7 +475,7 @@ The picture below shows how the `settings` package looks after refactoring.
 Similar to having specific settings for each environment, we can want to install specific packages for different
 environments. For example, for local development environment we may want to install such packages
 as `django-debug-toolbar` or `django-silk` for profiling our application. For running tests in testing environment we
-may want to install specific packages such as `pytest-django` for testing a Django application with PyTest testing tool.
+may want to install specific packages such as `pytest-django` for testing a Django application with `pytest` package.
 In the development, staging and production environments we may need to install packages such as `boto3` to interact with
 AWS services or `gunicorn`, a popular WSGI HTTP server.
 
@@ -438,7 +483,7 @@ There are much more examples for differences between requirements in different e
 give a good understanding of the problem. Fortunately, all popular dependency management tools in Python allow to
 configure dependencies for each environment separately.
 
-This project uses pip as a package installer. It allows us to describe all required packages in a txt file. Also, it
+This project uses pip as a package manager. It allows us to describe all required packages in a txt file. Also, it
 supports some kind of inheritance for such files. Let's prepare txt files with requirements for each environment.
 
 1. Create a new directory `requirements` in the root of the project.
