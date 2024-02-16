@@ -74,6 +74,8 @@ Let's make some changes in the project to make it possible to start utilizing au
    DATABASE_PASSWORD=legacy-lobotomy-password
    DATABASE_HOST=localhost
    DATABASE_PORT=5432
+   
+   FILE_RESUBMIT_LOCATION=/tmp/file_resubmit/
    ```
 
 4. At the beginning of the `~/src/app/settings/environments/testing.py` file, add the loading of environment variables
