@@ -3,7 +3,7 @@
 1. [Preface](#preface)
 2. [Auth functionality with django-rest-auth package](#auth-functionality-with-django-rest-auth-package)
 3. [Do we really need tests for endpoints provided by 3rd party package?](#do-we-really-need-tests-for-endpoints-provided-by-3rd-party-package)
-4. [Refactoring of the password reset functionality](#refactoring-of-the-password-reset-functionality)
+4. [Analysis of the password reset functionality](#analysis-of-the-password-reset-functionality)
 
 ## Preface
 
@@ -22,7 +22,7 @@ initiate the process by refactoring the authentication API methods, for a few im
 
 ## Auth functionality with django-rest-auth package
 
-The project uses [django-rest-auth](https://django-rest-auth.readthedocs.io/) package for solving problems with
+The project uses the [django-rest-auth](https://django-rest-auth.readthedocs.io/) package for solving problems with
 authentication and password reset functionality. This package provides a set of generic endpoints and allows to override
 their behavior easily. For instance, we don't want `/login` endpoint to trim value passed in the password field (default
 behavior). To achieve this we need to do the following changes:
@@ -56,20 +56,20 @@ and the behavior of the components was changed according to our expectations.
 Although, all auth functionality is provided by `django-rest-auth` package, there are 3 endpoints which were overridden
 for this project, and we should create tests for them:
 
-1. Password reset request
-2. Password reset confirm
-3. Login
+1. Password reset request endpoint
+2. Password reset confirm endpoint
+3. Login endpoint
 
-## Refactoring of the password reset functionality
+## Analysis of the password reset functionality
 
-If we look inside `~/src/app/urls.py` file, we can notice that it looks quite messy. For instance, the endpoint
-defined with this line
+If we look inside the `~/src/app/urls.py` module, we will notice that it looks quite messy. For instance, the endpoint
+defined with the line
 
 ```python
 path('auth/password-reset/', PasswordResetView.as_view())
 ```
 
-uses `PasswordResetView` view class shipped with the `django-rest-auth` package. Also, there is another line
+uses the `PasswordResetView` view class shipped with the `django-rest-auth` package. Also, there is another line
 
 ```python
 path('auth/', include('rest_auth.urls'))
@@ -94,9 +94,9 @@ use the same custom `PasswordResetConfirmView` view class, thus they provide the
 ```python
 path('auth/password/reset/confirm/', PasswordResetConfirmView.as_view(),
      name='rest_password_reset_confirm')
-```
 
-```python
+# ---------- Other endpoints are omitted for simplicity ------------ #
+
 path('auth/password-reset-confirm/<uidb64>/<token>/',
      PasswordResetConfirmView.as_view(), name='password_reset_confirm')
 ```
@@ -114,7 +114,7 @@ following endpoints:
    with a password reset link
 2. `POST /auth/password/reset/confirm/` is called when a user confirms password reset request and sets up new password
 
-It means that we don't need these custom endpoints:
+It means that we don't need the following custom endpoints:
 
 1. `POST /auth/password-reset/`
 2. `POST /auth/password-reset-confirm/<uidb64>/<token>/`

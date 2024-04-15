@@ -12,7 +12,7 @@
 10. [Run the project](#run-the-project)
 11. [Create a superuser](#create-a-superuser)
 12. [Access Django admin panel](#access-django-admin-panel)
-13. [Summary](#summary)
+13. [Conclusion](#conclusion)
 
 ## Preface
 
@@ -342,7 +342,7 @@ When a superuser is created and development server run, we can access the admin 
 
 4. Try to navigate between sections and add some data to verify that it works well
 
-## Summary
+## Conclusion
 
 In this tutorial, we've covered essential steps: cloning the repository, configuring a virtual environment, installing
 necessary packages, setting up the database, initializing its structure through migrations, creating a superuser,

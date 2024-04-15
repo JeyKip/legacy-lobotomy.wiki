@@ -8,7 +8,7 @@
 6. [Creating a PyCharm configuration for running all tests](#creating-a-pycharm-configuration-for-running-all-tests)
 7. [Creating PyCharm configurations for granular test running](#creating-pycharm-configurations-for-granular-test-running)
 8. [Utilizing pytest-cov to generate test coverage report](#utilizing-pytest-cov-to-generate-test-coverage-report)
-9. [Summary](#summary)
+9. [Conclusion](#conclusion)
 
 ## Preface
 
@@ -290,7 +290,7 @@ the code in those modules, and it doesn't mean that all the places are covered b
 not give us complete information about state of our tests. It just shows how much of the code was executed during tests
 run, and highlights the code that wasn't run with red.
 
-## Summary
+## Conclusion
 
 That's all for setting up a testing environment, and now we are ready for writing tests, fixing bugs and refactoring the
 code with no stress. In the next tutorials we will take a look at existing auth endpoints, how they are organized,

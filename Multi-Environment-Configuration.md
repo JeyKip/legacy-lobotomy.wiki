@@ -10,7 +10,7 @@
 8. [Various environments may require different settings](#various-environments-may-require-different-settings)
 9. [Various environments may require different sources for setting parameters](#various-environments-may-require-different-sources-for-setting-parameters)
 10. [Are the dependencies consistent across different environments?](#are-the-dependencies-consistent-across-different-environments)
-11. [Summary](#summary)
+11. [Conclusion](#conclusion)
 
 ## Preface
 
@@ -498,7 +498,7 @@ The picture below shows how the `requirements` directory looks after refactoring
 
 ![final_look_of_requirements_directory](images/multi_environment_configuration/final_look_of_requirements_directory.png)
 
-## Summary
+## Conclusion
 
 In this tutorial we've discussed how to configure the project for using with different environments. Now we're ready
 for configuring a testing environment and writing and running a first test. It's an essential step in the process of
