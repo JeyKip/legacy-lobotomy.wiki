@@ -388,6 +388,8 @@ passed. Here are the cases which we should cover in order to verify that the end
    should pass.
 
     ```python
+    class TestPasswordReset:
+        # ---------- Other tests are omitted for simplicity ------------ #
         @pytest.mark.django_db
         # 1. Replace the make_token method with a mock, so that we can use a predefined value instead
         @patch.object(default_token_generator, 'make_token')
@@ -529,6 +531,10 @@ the `email.body` property. We need to replace in this test assertion line `asser
 code:
 
 ```python
+class TestPasswordReset:
+    # ---------- Other tests are omitted for simplicity ------------ #
+    def test_when_user_with_specified_email_exists_then_password_reset_email_should_be_sent(...)
+        # ---------- Other code is omitted for simplicity ------------ #
         assert email.body.strip() == f'''
 You're receiving this email because you requested a password reset for your user account.
 
