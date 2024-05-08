@@ -2,16 +2,16 @@
 
 1. [Preface](#preface)
 2. [Origin branch and destination branch](#origin-branch-and-destination-branch)
-3. [Writing tests](#writing-tests)
+3. [Preparing tests](#preparing-tests)
     1. [Validation tests](#validation-tests)
     2. [Successful path tests](#successful-path-tests)
 4. [Refactoring](#refactoring)
 
 ## Preface
 
-In this tutorial I will be working on creating tests for the login functionality. The endpoint is provided
-by `django-rest-auth` package, but it was slightly changed in order to satisfy the project needs. Here is the list of
-custom changes for this functionality:
+In this tutorial I will be working on creating tests and refactoring of the login functionality. The endpoint is
+provided by the `django-rest-auth` package, but it was slightly changed in order to satisfy the project needs. Here is
+the list of custom changes for this functionality:
 
 1. The original implementation trims all leading and trailing whitespaces for the value passed in the `password` field.
    For this project this rule was changed to allow a user to enter a password with leading and trailing whitespaces. It
@@ -28,11 +28,12 @@ rule that we need to prepare tests for everything we change or create to make su
 ## Origin branch and destination branch
 
 1. If you want to follow the steps described in this tutorial, you should start from
-   the [origin](https://github.com/JeyKip/legacy-lobotomy/tree/password-reset-confirm-refactoring) branch.
+   the [password-reset-confirm-refactoring](https://github.com/JeyKip/legacy-lobotomy/tree/password-reset-confirm-refactoring)
+   branch.
 2. If you want to only see final code state after all changes from this tutorial are applied, you can check
-   the [destination](https://github.com/JeyKip/legacy-lobotomy/tree/login-refactoring) branch.
+   the [login-refactoring](https://github.com/JeyKip/legacy-lobotomy/tree/login-refactoring) branch.
 
-## Writing tests
+## Preparing tests
 
 Let's start from creating a new `test_login.py` file with the content as below in the `~/src/users/tests/api` directory.
 
@@ -50,7 +51,7 @@ class TestLogin:
 As in the previous tutorials, let's start from creating tests to check endpoint validation.
 
 Current endpoint can accept 3 fields: `email`, `username` and `password`. For this project `username` field was removed
-from the `User` model and `email` is used instead.
+from the `User` model and `email` is used instead. On the code snippet below, you can see how these changes were made.
 
 ```python
 class User(AbstractUser):
@@ -61,12 +62,14 @@ class User(AbstractUser):
     username = None
 ```
 
-When we send a request to this endpoint, the system checks that `password` field has a valid valur at first. Only if
+When we send a request to this endpoint, the system checks that `password` field has a valid value at first. Only if
 password is valid, it validates `username` and `email`, depending on what's passed in the request.
 
 Let's first check that request with missing or blank password fails:
 
 ```python
+class TestLogin:
+    # ---------- Other content is omitted for simplicity ------------ #
     @pytest.mark.parametrize('body, expected_error', [
         pytest.param({}, 'This field is required.', id='request body is empty'),
         pytest.param({'email': 'fake-user-email@fake.com'}, 'This field is required.', id='password is missing'),
@@ -93,6 +96,8 @@ blank or a user with specified email does not exist, the endpoint should return 
 which is parametrized to check all these 3 cases:
 
 ```python
+class TestLogin:
+    # ---------- Other content is omitted for simplicity ------------ #
     @pytest.mark.django_db
     @pytest.mark.parametrize('body', [
         pytest.param({'password': '123456'}, id='email field is missing'),
@@ -114,6 +119,8 @@ the whitespaces from the password value, we need to check also that it should be
 entered password is valid but starts or ends with a whitespace. The following test covers all these 4 cases:
 
 ```python
+class TestLogin:
+    # ---------- Other content is omitted for simplicity ------------ #
     @pytest.mark.django_db
     @pytest.mark.parametrize('user_email, user_password, login_email, login_password', [
         pytest.param('user-1@fake.com', 'user-1-pass', 'user-1@fake.com', 'invalid-password', id='invalid password'),
@@ -143,6 +150,8 @@ The only thing we need to check is a user with valid password can successfully l
 this:
 
 ```python
+class TestLogin:
+    # ---------- Other content is omitted for simplicity ------------ #
     @pytest.mark.django_db
     def test_when_credentials_are_valid_then_token_and_user_details_should_be_returned(
             self, faker, user_factory, client
@@ -182,11 +191,12 @@ As was already mentioned, there is a custom `LoginView` class which was created 
 used by the `django-rest-auth` package for this endpoint. We don't need to create a new view if we only need to replace
 a serializer, `django-rest-auth` package allows us to do that in the project settings.
 
-1. Delete `LoginView` class from the `~/src/users/views.py` file
-2. Delete the line from the `~/src/app/urls.py` file
+1. Delete `LoginView` class from the `~/src/users/views.py` file. Also, delete `LoginSerializer` and `RALoginView` from
+   imports.
+2. Delete the line from the `~/src/app/urls.py` file and `LoginView` from imports.
 
    ```python
-    path('auth/login/', LoginView.as_view(), name='rest_login'),
+   path('auth/login/', LoginView.as_view(), name='rest_login'),
    ```
 
 3. If we run tests at this moment, we will see that 2 tests don't pass. They all are intended for checking different
@@ -201,5 +211,4 @@ a serializer, `django-rest-auth` package allows us to do that in the project set
 
 5. Let's also rename `RALoginSerializer` to `RestAuthLoginSerializer` as we did before with other serializers from
    the `django-rest-auth` package.
-
-   If we run tests once again, they all should pass.
+6. Run tests once again and make sure they all pass.
