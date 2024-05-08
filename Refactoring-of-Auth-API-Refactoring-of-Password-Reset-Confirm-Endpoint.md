@@ -2,7 +2,7 @@
 
 1. [Preface](#preface)
 2. [Origin branch and destination branch](#origin-branch-and-destination-branch)
-3. [Writing tests](#writing-tests)
+3. [Preparing tests](#preparing-tests)
     1. [Validation tests](#validation-tests)
     2. [Successful path tests](#successful-path-tests)
 4. [Bug fixing](#bug-fixing)
@@ -40,11 +40,13 @@ tests to make sure everything works as expected.
 ## Origin branch and destination branch
 
 1. If you want to follow the steps described in this tutorial, you should start from
-   the [origin](https://github.com/JeyKip/legacy-lobotomy/tree/password-reset-request-refactoring) branch.
+   the [password-reset-request-refactoring](https://github.com/JeyKip/legacy-lobotomy/tree/password-reset-request-refactoring)
+   branch.
 2. If you want to only see final code state after all changes from this tutorial are applied, you can check
-   the [destination](https://github.com/JeyKip/legacy-lobotomy/tree/password-reset-confirm-refactoring) branch.
+   the [password-reset-confirm-refactoring](https://github.com/JeyKip/legacy-lobotomy/tree/password-reset-confirm-refactoring)
+   branch.
 
-## Writing tests
+## Preparing tests
 
 Let's start from creating a new `test_password_reset_confirm.py` file with the content as below in
 the `~/src/users/tests/api` directory.
@@ -121,6 +123,8 @@ All these fields are mandatory and the client must pass them in the request body
 case when the client sends a request with empty body:
 
 ```python
+class TestPasswordResetConfirm:
+   # ---------- Other content is omitted for simplicity ------------ #
    def test_when_request_body_is_empty_then_400_bad_request_status_should_be_returned(self, client):
        response = client.post(self.reset_password_confirm_endpoint, {})
    
@@ -138,6 +142,8 @@ case we need to use our `valid_request_body` fixture and add parametrization to 
 used for checking all possible cases. Here is the test which checks this scenario:
 
 ```python
+class TestPasswordResetConfirm:
+   # ---------- Other content is omitted for simplicity ------------ #
    @pytest.mark.django_db
    @pytest.mark.parametrize('missed_field_name', [
        pytest.param('new_password1', id='new_password1 is not present'),
@@ -175,6 +181,8 @@ Next scenario which we will check is when all fields are passed but one of the v
 Let's add the test below which covers all these situations.
 
 ```python
+class TestPasswordResetConfirm:
+   # ---------- Other content is omitted for simplicity ------------ #
    @pytest.mark.django_db
    @pytest.mark.parametrize(
        'field_name, value, expected_message', [
@@ -223,6 +231,8 @@ The code of the test is below. If we run the tests now, we will see that 3 tests
 problems later, when all tests are written.
 
 ```python
+class TestPasswordResetConfirm:
+    # ---------- Other content is omitted for simplicity ------------ #
     @pytest.mark.django_db
     @pytest.mark.parametrize('password, expected_message', [
         pytest.param(
@@ -281,6 +291,8 @@ at the end, the system should complain about passwords don't match. Here is the 
 possible combinations.
 
 ```python
+class TestPasswordResetConfirm:
+    # ---------- Other content is omitted for simplicity ------------ #
     @pytest.mark.django_db
     @pytest.mark.parametrize('field_name, value', [
         ('new_password1', ' ' + valid_password),
@@ -309,6 +321,8 @@ contains all possible values for digit positions in the tested password. In this
 property which should be valid if we add at least 1 digit. This configuration allows us to generate 30 different tests.
 
 ```python
+class TestPasswordResetConfirm:
+    # ---------- Other content is omitted for simplicity ------------ #
     @pytest.mark.django_db
     @pytest.mark.parametrize('symbol_position', symbol_positions)
     @pytest.mark.parametrize('symbol', list(string.digits))
@@ -331,6 +345,8 @@ using `password_without_lowercase_letter`, `password_without_uppercase_letter` a
 properties accordingly.
 
 ```python
+class TestPasswordResetConfirm:
+    # ---------- Other content is omitted for simplicity ------------ #
     @pytest.mark.django_db
     @pytest.mark.parametrize('symbol_position', symbol_positions)
     @pytest.mark.parametrize('symbol', list(string.ascii_lowercase))
@@ -349,7 +365,7 @@ properties accordingly.
     @pytest.mark.django_db
     @pytest.mark.parametrize('symbol_position', symbol_positions)
     @pytest.mark.parametrize('symbol', list(string.ascii_uppercase))
-    def test_when_password_has_lowercase_letter_at_any_position_it_should_be_saved(
+    def test_when_password_has_uppercase_letter_at_any_position_it_should_be_saved(
             self, symbol_position, symbol, user, valid_request_body, client
     ):
         password = self._insert_symbol_into_string(self.password_without_uppercase_letter, symbol, symbol_position)
@@ -364,7 +380,7 @@ properties accordingly.
     @pytest.mark.django_db
     @pytest.mark.parametrize('symbol_position', symbol_positions)
     @pytest.mark.parametrize('symbol', list(string.punctuation))
-    def test_when_password_has_lowercase_letter_at_any_position_it_should_be_saved(
+    def test_when_password_has_special_symbol_at_any_position_it_should_be_saved(
             self, symbol_position, symbol, user, valid_request_body, client
     ):
         password = self._insert_symbol_into_string(self.password_without_special_symbol, symbol, symbol_position)
@@ -398,7 +414,7 @@ class SymbolValidator(object):
 ```
 
 If we take a look at the string passed as a regular expression into the `re.findall` method, we will see that backslash
-is escaped with only one backslash `\\` but it should be escaped with 2 backslashes `\\\`. Let's replace `\\` with `\\\`
+is escaped with only one backslash "\\" but it should be escaped with 2 backslashes "\\\". Let's replace "\\" with "\\\"
 and run the tests again. Now all subtests of
 the `test_when_password_has_special_symbol_at_any_position_it_should_be_saved` test should pass.
 
