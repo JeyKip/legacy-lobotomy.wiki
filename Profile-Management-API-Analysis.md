@@ -9,13 +9,12 @@
 ## Preface
 
 The project is full of surprises and original ideas on how to shoot yourself in the foot. This makes it interesting for
-analysis and refactoring, but for the client and the development company, such occurrences were the reason for a
-disaster.
+analysis and refactoring, but for the client and the development company, it became the reason of a disaster.
 
-In this tutorial and the upcoming ones, I aim to discuss the profile management functionality, a crucial component for
-nearly all systems. This functionality enables a client application to retrieve information about the currently
-signed-in user, facilitates user updates to their profile data, and occasionally, allows for profile deletion.
-Typically, the backend system offers a set of API endpoints, which may be structured as follows:
+In this and next tutorials, my goal is to discuss the profile management functionality, a crucial component for nearly
+all systems. This functionality enables a client application to retrieve information about the currently signed-in user,
+allows users to update profile data, and occasionally, delete the profile. Typically, the backend system offers a set of
+API endpoints, which may be structured as follows:
 
 1. `GET /auth/user/` - returns profile details of the currently signed-in user
 2. `PUT /auth/user/` and `PATCH /auth/user/` - methods for full and partial update of the user's personal data
@@ -23,16 +22,17 @@ Typically, the backend system offers a set of API endpoints, which may be struct
    the system, can provide physical, when all user's information is completely deleted from the system, and logical,
    when a user's status is changed to `Deleted` or similar and all data remains untouched, ways of deletion.
 
-Preemptively, I want to say that for such projects only GET, PUT and DELETE endpoints were needed. Having such endpoints
-is the final goal of this set of tutorials. But we need to start with discussing the approach how this problem was
-solved by the development team and which important security issues were introduced with that implementation.
+For this project only GET, PUT and DELETE endpoints are needed. Having such endpoints is the final goal of this and next
+tutorials. But we need to start with discussing the approach how this problem was solved by the development team and
+which important security issues were introduced with that implementation.
 
 ## Origin branch and destination branch
 
 1. If you want to follow the steps described in this tutorial, you should start from
-   the [origin](https://github.com/JeyKip/legacy-lobotomy/tree/login-refactoring) branch.
+   the [login-refactoring](https://github.com/JeyKip/legacy-lobotomy/tree/login-refactoring) branch.
 2. If you want to only see final code state after all changes from this tutorial are applied, you can check
-   the [destination](https://github.com/JeyKip/legacy-lobotomy/tree/profile-management-api-analysis) branch.
+   the [profile-management-api-analysis](https://github.com/JeyKip/legacy-lobotomy/tree/profile-management-api-analysis)
+   branch.
 
 ## Analysis of the current implementation
 
@@ -57,8 +57,8 @@ class UserViewSet(viewsets.ModelViewSet):
         return Response(serializer.data)
 ```
 
-We can see that this viewset class uses `UserSerializer` serializer. So, let's see the code of this class as well, it
-will help us much to analyze all the problems hidden in this view.
+We can see that this viewset class uses the `UserSerializer` serializer. So, let's see the code of this class as well,
+it will help us much to analyze all the problems hidden in this view.
 
 ```python
 class UserSerializer(serializers.ModelSerializer):
@@ -91,7 +91,7 @@ class IsNotSuperuser(permissions.BasePermission):
 
 What can we say after looking at this code? Here is the list of the most important things about it:
 
-1. `UserViewSet` class inherits `ModelViewSet` base class which provides all CRUD API methods for the model from the
+1. `UserViewSet` inherits `ModelViewSet` base class which provides all CRUD API methods for the model from the
    specified queryset. It's possible to turn off handling of some specific HTTP methods with `http_method_names` view
    property. For instance, we can use `http_method_names = ['get', 'put']` if we want our viewset handle only GET and
    PUT methods. As we can see, this property wasn't defined for this class, which means that such implementation
@@ -103,11 +103,11 @@ What can we say after looking at this code? Here is the list of the most importa
     5. `DELETE /users/<pk>/` - physically deletes a user with a specified primary key `pk`
 2. By default, all fields defined in the `fields` property in the class of serializer. It means that such fields
    as `total_points` and `is_superuser` are also can be changed.
-3. `permission_classes = (IsAuthenticated, IsNotSuperuser)` instruction specifies that only authenticated users are
-   permitted to access the API methods provided by the `UserViewSet` class, but only if they are not superusers. In
-   essence, all authenticated users, excluding administrators, have the capability to view, create, and update other
-   user profiles. They possess the authority to transition administrators to regular user status and vice versa, promote
-   themselves to administrators, and even delete any user. What???
+3. permission_classes = (IsAuthenticated, IsNotSuperuser) instruction specifies that only authenticated users are
+   permitted to access the API methods provided by the UserViewSet class, but only if they are not superusers. In
+   essence, all authenticated users, excluding administrators, have the ability to view, create, and update other user
+   profiles. They can downgrade superusers to regular users and vice versa, make themselves administrators, and even
+   delete any user. What???
 4. On the instruction `data['first_login'] = False` an exception will be raised, because `request.data` is readonly
    dictionary and cannot be modified.
 
@@ -267,7 +267,6 @@ for superusers, because this functionality is also hidden for them in the app.
 
 ## Conclusion
 
-In this introductory tutorial we've discovered very important issues which system has. Having such vulnerabilities on
-production is very critical for the whole system because they allow an attacker to do everything with the registered
-users' data. In the next tutorial I will demonstrate how to get rid of these issues and an easier way to implement this
-functionality.
+In this tutorial we've discovered very important issues which system has. Having such vulnerabilities on production is
+very critical for the whole system because they allow an attacker to do everything with the registered users' data. In
+the next tutorial I will demonstrate how to get rid of these issues and an easier way to implement this functionality.
